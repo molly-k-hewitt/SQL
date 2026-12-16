@@ -1,0 +1,158 @@
+-- Attendance Query 
+ --updated July 14 2022
+ -- M.Hewitt
+
+SELECT
+ada.schoolid,
+ada.studentid, 
+s.id,
+s.student_number,
+sch.sortorder,
+sch.abbreviation  AS AttendanceSchool,
+sch.name AS CurrentSchool,
+s.lastfirst AS StudentName,
+ada.studentid,
+s.state_studentnumber AS STN,
+s.enroll_status,
+s.student_number,
+ada.grade_level AS ADA_Grade,
+s.grade_level AS CurrentGrade,
+s.gender,
+stx.primaryschoolenrollment AS PSE,
+stx.special_education_tf AS SPED,
+act.zz_esl AS ELL,
+
+
+SUM(ada.membershipvalue) - SUM(ada.attendancevalue) days_absent,
+SUM(ada.attendancevalue) AS days_attended,
+SUM(ada.membershipvalue) AS membership_days,
+round(SUM(ada.attendancevalue) / SUM(ada.membershipvalue), 2) AS att_rate,
+
+CASE s.Ethnicity
+WHEN '1' THEN 'American Indian or Alaska Native'
+WHEN '2' THEN 'Black or African American'
+WHEN '3' THEN 'Asian'
+WHEN '4' THEN 'Hispanic'
+WHEN '5' THEN 'White'
+WHEN '6' THEN 'Multi'
+WHEN '7' THEN 'Native Hawaiian / Other Pac Islander'
+END AS Ethnicity,
+
+CASE s.lunchstatus
+WHEN 'F' THEN 'Free'
+WHEN 'FDC' THEN 'Free'
+WHEN 'R' THEN 'Reduced'
+WHEN 'P' THEN 'Paid'
+
+End As SES,
+
+
+CASE 
+--WHEN ada.calendardate BETWEEN '16-AUG-18' AND '7-JUL-19' THEN 
+--'2018-19' 
+--WHEN ada.calendardate BETWEEN '15-AUG-19' AND '28-JUL-20' THEN 
+--'2019-20' 
+--WHEN ada.calendardate BETWEEN '11-AUG-20' AND '23-JUN-21' THEN
+ --'2020-21'
+WHEN ada.calendardate BETWEEN '11-AUG-21' AND '10-JUN-22' THEN
+'2021-22'
+        ELSE
+            'NA'
+END AS SchoolYear,
+
+CASE
+        WHEN SUM(ada.attendancevalue) / SUM(ada.membershipvalue) >=.96 THEN
+            1
+        ELSE
+            0
+END AS persistent,
+ 
+ CASE
+        WHEN SUM(ada.attendancevalue) / SUM(ada.membershipvalue) <=.9 THEN
+            1
+        ELSE
+            0
+    END AS chronic,
+ 
+ CASE
+        WHEN ( ( SUM(ada.attendancevalue) / SUM(ada.membershipvalue) ) >.9
+               AND ( SUM(ada.attendancevalue) / SUM(ada.membershipvalue) ) <.96 ) THEN
+            1
+        ELSE
+            0
+    END AS apppersit
+    
+FROM ps_adaadm_defaults_all ada
+inner Join students s ON ada.studentid = s.id
+left Join s_in_stu_x stx on stx.studentsdcid=s.dcid
+JOIN activities act on act.studentsdcid = s.dcid
+inner Join schools sch ON ada.schoolid = sch.school_number
+
+
+
+WHERE
+    ada.calendardate < ( current_date -1 )
+    AND ada.calendardate >= '11-AUG-21'
+    AND ada.membershipvalue > 0
+    AND ada.attendancevalue IS NOT NULL
+    AND sch.abbreviation != 'SUM'
+   
+
+
+GROUP BY
+
+ada.schoolid,
+ada.studentid, 
+s.id,
+s.student_number,
+sch.sortorder,
+sch.abbreviation,
+sch.name,
+s.lastfirst,
+ada.studentid,
+s.state_studentnumber,
+s.enroll_status,
+s.student_number,
+ada.grade_level,
+stx.primaryschoolenrollment,
+s.grade_level,
+s.gender,
+s.lunchstatus,
+stx.special_education_tf,
+act.zz_esl,
+
+CASE s.Ethnicity
+WHEN '1' THEN 'American Indian or Alaska Native'
+WHEN '2' THEN 'Black or African American'
+WHEN '3' THEN 'Asian'
+WHEN '4' THEN 'Hispanic'
+WHEN '5' THEN 'White'
+WHEN '6' THEN 'Multi'
+WHEN '7' THEN 'Native Hawaiian / Other Pac Islander'
+END,
+CASE 
+--WHEN ada.calendardate BETWEEN '16-AUG-18' AND '7-JUL-19' THEN 
+--'2018-19' 
+--WHEN ada.calendardate BETWEEN '15-AUG-19' AND '28-JUL-20' THEN 
+--'2019-20' 
+--WHEN ada.calendardate BETWEEN '11-AUG-20' AND '23-JUN-21' THEN
+-- '2020-21'
+WHEN ada.calendardate BETWEEN '11-AUG-21' AND '10-JUN-22' THEN
+'2021-22'
+        ELSE
+            'NA'
+            END,
+CASE s.lunchstatus
+WHEN 'F' THEN 'Free'
+WHEN 'FDC' THEN 'Free'
+WHEN 'R' THEN 'Reduced'
+WHEN 'P' THEN 'Paid'
+End
+
+
+
+
+
+ORDER BY 
+sch.sortorder,
+s.lastfirst

@@ -1,0 +1,116 @@
+--Molly Hewitt
+  --2022
+  --Risk Ratios and Suspension Rates
+
+  
+  SELECT
+    d.studentid,
+    st.student_number,
+    st.state_studentnumber,
+    st.lastfirst,
+    d.schoolid,
+    sch.name,
+    d.entrydate,
+    d.exitdate,
+    act.zz_magnet,
+    st.enroll_status,
+    act.zz_ahsib,
+    act.zz_chsfinearts,
+    act.dli,
+    act.zz_rhsengineering,
+    act.zz_rhsse, 
+    act.zz_whsmedical,
+    CASE
+        --WHEN d.entrydate BETWEEN '01-JUL-15' AND '30-JUN-16' THEN '2015-16'
+        --WHEN d.entrydate BETWEEN '01-JUL-16' AND '30-JUN-17' THEN '2016-17'
+        --WHEN d.entrydate BETWEEN '01-JUL-17' AND '30-JUN-18' THEN '2017-18'
+        --WHEN d.entrydate BETWEEN '01-JUL-18' AND '30-JUN-19' THEN '2018-19'
+       -- WHEN d.entrydate BETWEEN '01-JUL-19' AND '30-JUN-20' THEN '2019-20'
+      --  WHEN d.entrydate BETWEEN '01-JUL-20' AND '30-JUN-21' THEN '2020-21'
+        WHEN d.entrydate BETWEEN '01-JUL-21' AND '30-JUN-22' THEN '2021-22'
+    END AS schoolyear,
+    CASE st.Ethnicity
+        WHEN '1' THEN 'American Indian or Alaska Native'
+        WHEN '2' THEN 'Black or African American'
+        WHEN '3' THEN 'Asian'
+        WHEN '4' THEN 'Hispanic'
+        WHEN '5' THEN 'White'
+        WHEN '6' THEN 'Multi'
+        WHEN '7' THEN 'Native Hawaiian / Other Pac Islander'
+    END AS Ethnicity,
+    CASE ssx.special_education_tf
+        WHEN 1 THEN 'Yes'
+        ELSE 'No'
+    END AS SpecialEducation,
+    CASE st.lunchstatus
+        WHEN 'P' THEN 'Full Pay'
+        WHEN 'R' THEN 'Reduced'
+        WHEN 'F' THEN 'Free'
+        WHEN 'E' THEN 'Exempt'
+        WHEN 'T' THEN 'Temporary'
+        WHEN 'FDC' THEN 'Free'
+    END AS lunchstatus,
+   CASE ssx.lep_yn
+     WHEN 'Y' THEN 'Yes'
+     WHEN 'N' THEN 'No'
+     ELSE 'No'
+    END AS LEP,
+    st.gender,
+    ssx.exceptionality_primary,
+    COUNT(CASE l.subtype WHEN 'ODR' THEN 1 ELSE null END) AS ODR,
+    COUNT(CASE l.subtype WHEN 'LD' THEN 1 ELSE null END) AS LocalDiscipline,
+    COUNT(CASE l.subtype WHEN 'INS' THEN 1 ELSE null END) AS IndianaState,
+    COUNT(CASE l.subtype WHEN 'RFE' THEN 1 ELSE null END) AS RFE,
+    COUNT(CASE l.consequence WHEN 'I' THEN 1 ELSE null END) AS ISS,
+    MAX(CASE l.consequence WHEN 'I' THEN 1 ELSE 0 END) AS ISSRate,
+    COUNT(CASE l.consequence WHEN 'O' THEN 1 ELSE null END) AS OSS,
+    MAX(CASE l.consequence WHEN 'O' THEN 1 ELSE 0 END) AS OSSRate,
+    COUNT(CASE l.consequence WHEN 'O' THEN 1 WHEN 'I' THEN 1 ELSE null END) AS SuspensionCount,
+    MAX(CASE l.consequence WHEN 'O' THEN 1 WHEN 'I' THEN 1 ELSE 0 END) AS SuspensionRate,
+    d.grade_level
+
+FROM dm_schoolenrollment d
+INNER JOIN students st
+ON d.studentid=st.id
+LEFT JOIN activities act
+    ON d.id=act.studentsdcid
+LEFT JOIN schools sch
+    ON d.schoolid=sch.school_number
+LEFT JOIN s_in_stu_x ssx
+    ON ssx.studentsdcid=d.id
+LEFT JOIN log l
+    ON l.studentid=d.studentid
+    AND (l.entry_date >= d.entrydate AND l.entry_date <= d.exitdate)
+
+
+
+WHERE d.entrydate BETWEEN '01-JUL-21' AND '30-JUN-22' 
+AND d.exitdate>(d.entrydate+1)
+
+
+
+GROUP BY 
+  d.id,
+  d.studentid,
+  st.student_number,
+  st.state_studentnumber,
+  st.lastfirst,
+  d.schoolid,
+  sch.name,
+  d.entrydate,
+  d.exitdate,
+  st.Ethnicity,
+  ssx.special_education_tf,
+  st.lunchstatus,
+  ssx.lep_yn,
+  st.gender,
+  ssx.exceptionality_primary,
+  d.grade_level,
+  act.zz_magnet, 
+  st.enroll_status,
+    act.zz_ahsib,
+    act.zz_chsfinearts,
+    act.dli,
+    act.zz_rhsengineering,
+    act.zz_rhsse, 
+    act.zz_whsmedical
