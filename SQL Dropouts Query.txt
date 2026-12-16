@@ -1,0 +1,184 @@
+with DEMOS as
+
+(select distinct
+ST.id,
+ST.ENROLL_STATUS,
+ST.STATE_STUDENTNUMBER,
+ST.STUDENT_NUMBER,
+ST.LASTFIRST,
+ST.GRADE_LEVEL,1
+SCH.name,
+ST.HOME_PHONE,
+ST.STREET,
+ST.CITY,
+ST.state,
+ST.ZIP,
+TO_CHAR(GUARDIANEMAIL) as GUARDIANEMAIL,
+ST.EXITDATE,
+TO_CHAR(EXITCOMMENT)as EXITCOMMENT,
+--sum(Sg.earnedcrhrs),
+
+case ST.EXITCODE
+when '50' then 'EOY'
+when '30' then 'GED Earned'
+when '35' then 'Graduated'
+when '34' then 'Early Graduate'
+when '19.1' then 'Transferred to another SBCSC'
+when '19.2' then 'Transferred to Private/Parochial'
+when '19.3' then 'Transferred to Charter School'
+when '24' then 'Enrollment in Virtual School'
+when '31' then 'Transferred to non-accredited'
+when '19' then 'Transferred to outside SBCSC in Indiana'
+when '25' then 'Transferred out of state'
+when '01' then 'Record of Failure'
+when '02' then 'Disinterest in Curriculum'
+when '03' then 'Interpersonal Problems'
+when '04' then 'Incorrigibility'
+when '05' then 'Need to earn money'
+when '06' then 'Poor Home Environment'
+when '07' then 'Drug Abuse'
+when '08' then 'Marriage'
+when '09' then 'Pregnancy'
+when '10' then 'Poor Health'
+when '11' then 'Friend or Peer Pressure'
+when '12' then 'Armed Services Enlistment'
+when '13' then 'Court Ordered'
+when '14' then 'Unknown/No Show'
+when '15' then 'Truancy(Underage No Show)'
+when '16' then 'Expulsion'
+when '17' then 'Missing but Located'
+when '18' then 'Failure of GQE'
+when '20' then 'Removed by Parents/Homeschooled'
+when '21' then 'Deceased'
+when '22' then 'Incarcerated'
+when '23' then 'Placed by Court Order'
+when '26' then 'Missing (Reported to Clearinghouse)'
+when '27' then 'Foreign Exchange'
+when '28' then 'Religious Beliefs'
+when '29' then 'Special Ed(Older than 21)'
+when '33' then 'Serving Expulsion or OSS'
+end as EXITREASON
+
+from STUDENTS ST
+left join SCHOOLS SCH on ST.SCHOOLID=SCH.SCHOOL_NUMBER
+left join STOREDGRADES SG on SG.STUDENTID=ST.id
+where ST.EXITCODE not in (0, 35,34,19.1,19.2,19.3,24,31,19,25,20,21,22,23,26,27,29)
+and ST.EXITDATE>'2-june-2022'
+and ST.SCHOOLID<=120
+and ST.SCHOOLID is not null
+and ST.SCHOOLID not in (16,48,57)
+and ST.ENROLL_STATUS = 2
+and ST.GRADE_LEVEL in (9,10,11,12)
+
+--group by
+--st.enroll_status,
+--state_studentnumber,
+--st.student_number,
+--st.lastfirst,
+--st.home_phone,
+--st.grade_level,
+--sch.name,
+--st.city,
+--st.state,
+--st.street,
+--st.zip,
+--st.home_phone,
+--st.exitdate,
+--to_char(guardianemail),
+--to_char(exitcomment),
+--st.schoolid,st.exitcode
+
+union
+
+select distinct
+s.id,
+s.ENROLL_STATUS,
+s.STATE_STUDENTNUMBER,
+s.STUDENT_NUMBER,
+s.LASTFIRST,
+s.GRADE_LEVEL,
+SCH.name,
+s.HOME_PHONE,
+s.STREET,
+s.CITY,
+s.state,
+s.ZIP,
+TO_CHAR(GUARDIANEMAIL) as GUARDIANEMAIL,
+s.EXITDATE,
+--sum(Sg.earnedcrhrs),
+TO_CHAR(EXITCOMMENT) as EXITCOMMENT,
+case s.EXITCODE
+when '50' then 'EOY'
+when '30' then 'GED Earned'
+when '35' then 'Graduated'
+when '34' then 'Early Graduate'
+when '19.1' then 'Transferred to another SBCSC'
+when '19.2' then 'Transferred to Private/Parochial'
+when '19.3' then 'Transferred to Charter School'
+when '24' then 'Enrollment in Virtual School'
+when '31' then 'Transferred to non-accredited'
+when '19' then 'Transferred to outside SBCSC in Indiana'
+when '25' then 'Transferred out of state'
+when '01' then 'Record of Failure'
+when '02' then 'Disinterest in Curriculum'
+when '03' then 'Interpersonal Problems'
+when '04' then 'Incorrigibility'
+when '05' then 'Need to earn money'
+when '06' then 'Poor Home Environment'
+when '07' then 'Drug Abuse'
+when '08' then 'Marriage'
+when '09' then 'Pregnancy'
+when '10' then 'Poor Health'
+when '11' then 'Friend or Peer Pressure'
+when '12' then 'Armed Services Enlistment'
+when '13' then 'Court Ordered'
+when '14' then 'Unknown/No Show'
+when '15' then 'Truancy(Underage No Show)'
+when '16' then 'Expulsion'
+when '17' then 'Missing but Located'
+when '18' then 'Failure of GQE'
+when '20' then 'Removed by Parents/Homeschooled'
+when '21' then 'Deceased'
+when '22' then 'Incarcerated'
+when '23' then 'Placed by Court Order'
+when '26' then 'Missing (Reported to Clearinghouse)'
+when '27' then 'Foreign Exchange'
+when '28' then 'Religious Beliefs'
+when '29' then 'Special Ed(Older than 21)'
+when '33' then 'Serving Expulsion or OSS'
+end as EXITREASON
+from STUDENTS s
+left outer join SCHOOLS SCH on SCH.SCHOOL_NUMBER = s.SCHOOLID
+left outer join CC on s.id = CC.STUDENTID
+left outer join COURSES c on c.COURSE_NUMBER = CC.COURSE_NUMBER
+left outer join TERMS on TERMS.id = CC.TERMID
+left outer join TEACHERS t on t.id = CC.TEACHERID
+left outer join S_IN_STU_X on S_IN_STU_X.STUDENTSDCID = s.DCID
+where (CC.TERMID in (3201, 3200, 3102,3104) or CC.TERMID is null)
+and c.COURSE_NUMBER in ('HR999', 'HR9999') and s.ENROLL_STATUS in (0,2)
+and (S_IN_STU_X.PRIMARYSCHOOLENROLLMENT is null or S_IN_STU_X.PRIMARYSCHOOLENROLLMENT <> 'N')
+and s.GRADE_LEVEL in (9,10,11,12)
+)
+
+
+
+select d.*, sum(SG.EARNEDCRHRS)
+from DEMOS d
+left join STOREDGRADES SG on SG.STUDENTID= d.id
+group by d.id
+, d.ENROLL_STATUS
+, d.STATE_STUDENTNUMBER
+, d.STUDENT_NUMBER
+, d.LASTFIRST
+, d.GRADE_LEVEL
+, d.name
+, d.HOME_PHONE
+, d.STREET
+, d.CITY
+, d.state
+, d.ZIP
+, d.GUARDIANEMAIL
+, d.EXITDATE
+, d.EXITCOMMENT
+, d.EXITREASON
+order by d.name

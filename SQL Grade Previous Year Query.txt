@@ -1,0 +1,16 @@
+SELECT DISTINCT
+sg.studentid, 
+sg.grade_level AS Previous_Grade_Level,
+sg.schoolname AS Previous_School_Name, 
+st.enroll_status, 
+st.grade_level AS Current_Grade_Level,
+sch.name AS Current_School
+
+
+FROM
+storedgrades sg
+left join students st on st.id = sg.studentid
+left join schools sch on sch.school_number = st.schoolid
+
+WHERE sg.grade_level = 5
+AND sg.termid between 3100 and 3106

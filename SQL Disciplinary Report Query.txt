@@ -1,0 +1,250 @@
+SELECT
+    sch.alternate_school_number,
+    sch.school_number,
+    sch.name,
+    slx.logdcid,
+    st.state_studentnumber,
+    st.student_number,
+    st.lastfirst,
+    CASE st.Ethnicity
+        WHEN '1' THEN 'American Indian or Alaska Native'
+        WHEN '2' THEN 'Black or African American'
+        WHEN '3' THEN 'Asian'
+        WHEN '4' THEN 'Hispanic'
+        WHEN '5' THEN 'White'
+        WHEN '6' THEN 'Multi'
+        WHEN '7' THEN 'Native Hawaiian / Other Pac Islander'
+    END AS Ethnicity,
+    CASE ssx.special_education_tf
+        WHEN 1 THEN 'Yes'
+        ELSE 'No'
+    END AS SpecialEducation,
+    l.subtype,
+    CASE d.grade_level
+     WHEN 0 THEN 'KG'
+     WHEN -2 THEN 'PK'
+     WHEN -1 THEN 'PK'
+     WHEN 1 THEN '01'
+     WHEN 2 THEN '02'
+     WHEN 3 THEN '03'
+     WHEN 4 THEN '04'
+     WHEN 5 THEN '05'
+     WHEN 6 THEN '06'
+     WHEN 7 THEN '07'
+     WHEN 8 THEN '08'
+     WHEN 9 THEN '09'
+     WHEN 10 THEN '10'
+     WHEN 11 THEN '11'
+     WHEN 12 THEN '12'
+     WHEN 13 THEN '13'
+    END AS Grade,
+    l.discipline_incidentdate,
+    CASE l.Discipline_ActionTaken
+        WHEN 'A' THEN 'Alternative Placement'
+        WHEN 'K' THEN 'Conference with Student'
+        WHEN 'C' THEN 'Detention, A.M.'
+        WHEN 'D' THEN 'Detention, In School/ISD'
+        WHEN 'F' THEN 'Detention, Lunch'
+        WHEN 'G' THEN 'Detention, Saturday School/SSD'
+        WHEN 'U' THEN 'Detention, P.M./ASD'
+        WHEN 'H' THEN 'Home Isolation'
+        WHEN 'J' THEN 'Juvenile Court'
+        WHEN 'M' THEN 'Loss of Privileges'
+        WHEN 'R' THEN 'Office Discipline Refferal Form (3 minor offences)'
+        WHEN 'P' THEN 'Parent Contact/Conference'
+        WHEN 'Q' THEN 'Referral to Bilingual Education Specialist'
+        WHEN 'S' THEN 'Referral to S.A.T. Team/Behavioral Contract'
+        WHEN 'V' THEN 'Referral to TOR/Staffing/Case Conference'
+        WHEN 'E' THEN 'Restitution'
+        WHEN 'B' THEN 'Suspended from Riding the Bus'
+        WHEN 'I' THEN 'Suspension (In School)'
+        WHEN 'O' THEN 'Suspension (Out of School)'
+        WHEN 'X' THEN 'Suspension (Out of School and Expulsion Requested)'
+        WHEN 'L' THEN 'Time-Out, In Office'
+        WHEN 'N' THEN 'Time-Out, Lunch/Recess'
+        WHEN 'T' THEN 'Other'
+END AS Consequence,
+CASE l.discipline_actiontaken
+        WHEN 'A' THEN 'Alternative Placement'
+        WHEN 'K' THEN 'Conference'
+        WHEN 'C' THEN 'Detention'
+        WHEN 'D' THEN 'Detention'
+        WHEN 'F' THEN 'Detention'
+        WHEN 'G' THEN 'Detention'
+        WHEN 'U' THEN 'Detention'
+        WHEN 'H' THEN 'Home Isolation'
+        WHEN 'J' THEN 'Juvenile Court'
+        WHEN 'M' THEN 'Other'
+        WHEN 'R' THEN 'Other'
+        WHEN 'P' THEN 'Conference'
+        WHEN 'Q' THEN 'Specialist Referral'
+        WHEN 'S' THEN 'Specialist Referral'
+        WHEN 'V' THEN 'Specialist Referral'
+        WHEN 'E' THEN 'Other'
+        WHEN 'B' THEN 'Suspended from Riding the Bus'
+        WHEN 'I' THEN 'ISS'
+        WHEN 'O' THEN 'OSS'
+        WHEN 'X' THEN 'RFE'
+        WHEN 'L' THEN 'Time-Out'
+        WHEN 'N' THEN 'Time-Out'
+        WHEN 'T' THEN 'Other'
+END AS ConsequenceCategory,
+    CASE slx.event_type
+    WHEN '1' THEN 'ISS'
+    WHEN '2' THEN 'OSS'
+    WHEN '3' THEN 'RFE'
+    END AS StateConsequence,
+    l.discipline_actiontakendetail AS ConsequenceDetail,
+    l.discipline_actiondate,
+    l.discipline_actiontakenenddate,
+    slx.event_start_date AS StateStart,
+    slx.event_end_date AS StateEnd,
+    l.discipline_durationactual AS Duration,
+    slx.event_length,
+      CASE l.Discipline_IncidentType
+        WHEN 'ALC' THEN 'Alcohol (Possession, Use, Sale)'
+        WHEN 'ARS' THEN 'Arson'
+        WHEN 'ATT' THEN 'Attendance'
+        WHEN 'BAT' THEN 'Battery'
+        WHEN 'BUL' THEN 'Bullying'
+        WHEN 'BUC' THEN 'Bullying, Combined'
+        WHEN 'BUM' THEN 'Bullying, Physical'
+        WHEN 'BUN' THEN 'Bullying, Social/Relational'
+        WHEN 'BUO' THEN 'Bullying, Verbal'
+        WHEN 'DOC' THEN 'Disorderly/Disreputable Conduct'
+        WHEN 'DRG' THEN 'Drugs, Excluding Alcohol'
+        WHEN 'DRS' THEN 'Dress Code'
+        WHEN 'DEF' THEN 'Defiance'
+        WHEN 'FIT' THEN 'Fighting'
+        WHEN 'FOR' THEN 'Forgery'
+        WHEN 'IMM' THEN 'Immunization'
+        WHEN 'LEG' THEN 'Legal Settlement'
+        WHEN 'SXB' THEN 'Sexual Battery'
+        WHEN 'SXH' THEN 'Sexual Harrassment'
+        WHEN 'SXO' THEN 'Sex Offences (Non Forcible)'
+        WHEN 'STL' THEN 'Stealing/Theft/Larceny'
+        WHEN 'TRE' THEN 'Threat/Intimidation'
+        WHEN 'TBC' THEN 'Tobacco (Possession or Use)'
+        WHEN 'TRS' THEN 'Tresspassing'
+        WHEN 'VAN' THEN 'Vandalism'
+        WHEN 'VER' THEN 'Verbal Aggression or Profanity'
+        WHEN 'VIO' THEN 'Violence'
+        WHEN 'WPH' THEN 'Weapons (Handguns)'
+        WHEN 'WPR' THEN 'Weapons (Other Firearms)'
+        WHEN 'WPX' THEN 'Weapons (Other Firearms)'
+        WHEN 'WPZ' THEN 'Weapon Possession (Other Than Firearms)'
+        WHEN 'OMC' THEN 'Other Major Offences, Unclassified'
+END AS Infraction,
+    slx.event_reason,
+    CASE slx.event_reason
+    WHEN '01' THEN 'Alcohol'
+    WHEN '02' THEN 'Drugs'
+    WHEN '03' THEN 'Deadly Weapons'
+    WHEN '04' THEN 'Handguns'
+    WHEN '05' THEN 'Rifles'
+    WHEN '06' THEN 'Other Firearms'
+    WHEN '07' THEN 'Tobacco'
+    WHEN '09' THEN 'Legal Settlement'
+    WHEN '10' THEN 'Other'
+    WHEN '11' THEN 'Fighting'
+    WHEN '12' THEN 'Battery'
+    WHEN '13' THEN 'Intimidation'
+    WHEN '14' THEN 'Verbal Aggression'
+    WHEN '15' THEN 'Defiance'
+    WHEN '16' THEN 'Attendance'
+    WHEN '17' THEN 'Destruction of Property'
+    WHEN '18' THEN 'Theft'
+    WHEN '19' THEN 'Sexual Misconduct'
+    WHEN '20' THEN 'Technology Misuse'
+    WHEN '21' THEN 'Non-Deadly Misconduct'
+    WHEN '30' THEN 'Physical Bullying'
+    WHEN '31' THEN 'Verbal Bullying'
+    WHEN '32' THEN 'Social Relational Bullying'
+    WHEN '33' THEN 'Written/Electronic Bullying'
+    WHEN '34' THEN 'Combination (more than one type of bullying)'    
+    END AS stateInfraction,
+    l.discipline_administratorid,
+    l.discipline_offender,
+    u.odr_level,
+    ud.name AS ODRCategory,
+    u.odr_dtl,
+    ue.name AS ODRDetail,
+    NVL(sl.exsu_gang_rel_event,0),
+    NVL(sl.exsu_arrest_event,0),
+    NVL(sl.exsu_arrest_reason,'000'),
+    NVL(slx.services_provided,'3'),
+    sl.exsu_handgun_type,
+    sl.exsu_other_firearms_type,
+    sl.exsu_rifle_shotgun_type,
+    CASE
+       WHEN slx.alt_edu_setting='1' THEN 'Y'
+       WHEN slx.alt_edu_setting='Y' THEN 'Y'
+       WHEN slx.alt_edu_setting='2' THEN 'N'
+       WHEN slx.alt_edu_setting='N' THEN 'N'
+       WHEN slx.alt_edu_setting IS NULL THEN 'N'
+    END AS InterimSetting,
+    CASE l.Discipline_IncidentContext
+    WHEN 'DE' THEN '1 Before Class'
+    WHEN 'DL' THEN '5 After Class'
+    WHEN 'DA' THEN '3 AM (Primary Center)'
+    WHEN 'DP' THEN '4 PM (Primary Center)'
+    WHEN 'DH' THEN '2 Home Room'
+    WHEN 'DL' THEN 'During School Lunch'
+    WHEN 'D1' THEN '1st Hour'
+    WHEN 'D2' THEN '2nd Hour'
+    WHEN 'D3' THEN '3rd Hour'
+    WHEN 'D4' THEN '4th Hour'
+    WHEN 'D5' THEN '5th Hour'
+    WHEN 'D6' THEN '6th Hour'
+    WHEN 'D7' THEN '7th Hour'
+    WHEN 'S' THEN 'Outside-School Sponsored Activity'
+    WHEN 'N' THEN 'Outside-Other'
+  END AS IncidentTime,
+  CASE l.Discipline_IncidentLocation
+        WHEN 'SG' THEN 'School Grounds'
+        WHEN 'C' THEN 'Cafeteria'
+        WHEN 'CC' THEN 'Classroom'
+        WHEN 'CG' THEN 'Gym'
+        WHEN 'CH' THEN 'Hallway'
+        WHEN 'CL' THEN 'Lockerroom'
+        WHEN 'CR' THEN 'Restroom'
+        WHEN 'CO' THEN 'Other'
+        WHEN 'O' THEN 'School Sponsored Off-Campus Activity'
+        WHEN 'T' THEN 'School Sponsored Transportation'
+    END AS Location,
+    u.odr_par_contact_date,
+    u.odr_contact_dtl,
+    u.odr_msg_contact,
+    u.odr_par_comments,
+     CASE
+        WHEN l.entry_date BETWEEN '01-JUL-15' AND '30-JUN-16' THEN '2015-16'
+        WHEN l.entry_date BETWEEN '01-JUL-16' AND '30-JUN-17' THEN '2016-17'
+        WHEN l.entry_date BETWEEN '01-JUL-17' AND '30-JUN-18' THEN '2017-18'
+        WHEN l.entry_date BETWEEN '01-JUL-18' AND '30-JUN-19' THEN '2018-19'
+        WHEN l.entry_date BETWEEN '01-JUL-19' AND '30-JUN-20' THEN '2019-20'
+        WHEN l.entry_date BETWEEN '01-JUL-20' AND '30-JUN-21' THEN '2020-21'
+        WHEN l.entry_date BETWEEN '01-JUL-21' AND '30-JUN-22' THEN '2021-22'
+    END AS schoolyear,
+    l.entry
+FROM log l
+INNER JOIN schools sch
+    ON l.schoolid=sch.school_number
+INNER JOIN students st
+    ON l.studentid=st.id
+LEFT JOIN dm_schoolenrollment d
+    ON l.studentid=d.studentid
+    AND l.entry_date BETWEEN d.entrydate AND d.exitdate
+LEFT JOIN s_in_stu_x ssx
+    ON ssx.studentsdcid=st.dcid
+LEFT JOIN s_in_log_discipline_x sl
+    ON l.dcid=sl.logdcid
+LEFT JOIN u_ordcat u
+    ON l.dcid=u.logdcid
+LEFT JOIN s_in_log_x slx
+    ON l.dcid=slx.logdcid
+LEFT JOIN u_odrcat ud
+    ON u.odr_cat=ud.codeid
+LEFT JOIN u_odrcat ue
+    ON u.odr_dtl=ue.codeid
+WHERE l.entry_date BETWEEN '01-JUL-21' AND '01-JUL-22'
+AND (l.subtype='INS' OR l.subtype='RFE' OR l.subtype='ODR' OR l.subtype='LD')

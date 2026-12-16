@@ -1,0 +1,41 @@
+SELECT s.state_studentnumber,
+    s.student_number,
+    s.enroll_status,
+    s.last_name,
+    s.first_name,
+    sch.name,
+    s.enrollment_schoolid,
+    s.schoolid,
+    sch.alternate_school_number,
+    s.grade_level,
+    s.state,
+    s.dob,
+        CASE s.lunchstatus
+        WHEN 'P' THEN 'Full Pay'
+        WHEN 'R' THEN 'Reduced'
+        WHEN 'F' THEN 'Free'
+        WHEN 'E' THEN 'Exempt'
+        WHEN 'T' THEN 'Temporary'
+        WHEN 'FDC' THEN 'Free'
+    END AS lunchstatus,
+    s.gender,
+    CASE ssx.special_education_tf
+       WHEN 1 THEN 'Yes'
+       ELSE 'No'
+    END AS SpecialEducation,
+    s.enrollment_schoolid,
+    s.next_school,
+    s.ethnicity
+FROM students s
+INNER JOIN schools sch
+    ON s.enrollment_schoolid=sch.school_number
+LEFT JOIN activities a
+    ON a.studentsdcid=s.dcid
+LEFT JOIN s_in_stu_x ssx
+    ON ssx.studentsdcid=s.dcid
+WHERE (s.enroll_status=0)
+AND (sch.name!='Dual Enrolled' AND sch.name!='Inactive School' AND sch.name!='Title1-Private')
+AND (s.grade_level!='-2' AND s.grade_level!='-1')
+AND s.state!='IN'
+AND (ssx.primaryschoolenrollment!='N' OR ssx.primaryschoolenrollment IS NULL)
+ORDER BY s.last_name;

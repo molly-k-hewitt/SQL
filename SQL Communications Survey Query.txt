@@ -1,0 +1,97 @@
+--last updated Feb 9, 2023
+select
+st.id AS Stuid,
+st.state_studentnumber STN,
+st.student_number,
+st.lastfirst,
+st.grade_level,
+sch.name,
+st.home_phone, 
+st.street, 
+st.city, 
+st.state, 
+st.zip, 
+to_char(guardianemail) as GuardianEmail,
+sum(Sg.earnedcrhrs),
+st.exitdate,
+to_char(exitcomment)as ExitComment,
+to_char(
+case st.enroll_status
+WHEN 0 THEN 'Currently Enrolled'
+WHEN 2 THEN 'Transferred Out'
+END)AS Enrollment_Status,
+case st.exitcode
+WHEN '50' THEN 'EOY'
+WHEN '30' THEN 'GED Earned'
+WHEN '35' THEN 'Graduated'
+WHEN '34' THEN 'Early Graduate'
+WHEN '19.1' THEN 'Transferred to another SBCSC'
+WHEN '19.2' THEN 'Transferred to Private/Parochial'
+WHEN '19.3' THEN 'Transferred to Charter School'
+WHEN '24' THEN 'Enrollment in Virtual School'
+WHEN '31' THEN 'Transferred to non-accredited'
+WHEN '19' THEN 'Transferred to outside SBCSC in Indiana'
+WHEN '25' THEN 'Transferred out of state'
+WHEN '01' THEN 'Record of Failure'
+WHEN '02' THEN 'Disinterest in Curriculum'
+WHEN '03' THEN 'Interpersonal Problems'
+WHEN '04' THEN 'Incorrigibility'
+WHEN '05' THEN 'Need to earn money'
+WHEN '06' THEN 'Poor Home Environment'
+WHEN '07' THEN 'Drug Abuse'
+WHEN '08' THEN 'Marriage'
+WHEN '09' THEN 'Pregnancy'
+WHEN '10' THEN 'Poor Health'
+WHEN '11' THEN 'Friend or Peer Pressure'
+WHEN '12' THEN 'Armed Services Enlistment'
+WHEN '13' THEN 'Court Ordered'
+WHEN '14' THEN 'Unknown/No Show'
+WHEN '15' THEN 'Truancy(Underage No Show)'
+WHEN '16' THEN 'Expulsion'
+WHEN '17' THEN 'Missing but Located'
+WHEN '18' THEN 'Failure of GQE'
+WHEN '20' THEN 'Removed by Parents/Homeschooled'
+WHEN '21' THEN 'Deceased'
+WHEN '22' THEN 'Incarcerated'
+WHEN '23' THEN 'Placed by Court Order'
+WHEN '26' THEN 'Missing (Reported to Clearinghouse)'
+WHEN '27' THEN 'Foreign Exchange'
+WHEN '28' THEN 'Religious Beliefs'
+WHEN '29' THEN 'Special Ed(Older than 21)'
+WHEN '33' THEN 'Serving Expulsion or OSS'
+end as ExitReason
+
+from students st
+LEFT JOIN schools sch ON st.schoolid=sch.school_number
+LEFT JOIN storedgrades sg ON sg.studentid=st.id
+left Join s_in_stu_x stx on stx.studentsdcid=st.dcid
+LEFT JOIN studentcorefields stc ON stc.studentsdcid=st.dcid
+
+
+
+WHERE  st.exitdate>='11-AUG=2022'
+
+and st.enroll_status = 2
+
+group by
+st.id,
+st.state_studentnumber,
+sch.name,
+st.enroll_status,
+st.student_number,
+st.lastfirst,
+st.grade_level,
+st.home_phone, 
+st.exitdate,
+st.street, 
+st.city, 
+st.state, 
+st.zip,
+to_char(guardianemail),
+to_char(exitcomment),
+st.schoolid,
+st.exitcode
+
+ORDER BY 
+st.grade_level,
+st.enroll_statuss
